@@ -4,7 +4,7 @@
 // question bank alongside the other one without their helpers clashing.
 (() => {
 
-const TOTAL_QUESTIONS = 27; // one of every question type currently in the generator pools
+const TOTAL_QUESTIONS = 27; // one of every question type currently in the generator pools (index.html shows this total too)
 const TARGET_SECONDS = TOTAL_QUESTIONS * 60; // recommended completion time: 1 minute per question
 const CLOSE_READING_COUNT = 5;
 const LOGIC_GAME_COUNT = 1;
@@ -569,18 +569,25 @@ function genContributionMarginRatio() {
   const cmB = priceB - varB;
   const ratioA = (cmA / priceA) * 100;
   const ratioB = (cmB / priceB) * 100;
-  const blended = round1((mixAPct / 100) * ratioA + (mixBPct / 100) * ratioB);
+  // The mix is in units, so the ratio is total contribution ÷ total revenue.
+  // Averaging the two ratios by unit share is only right when prices match.
+  const contributionPer100 = mixAPct * cmA + mixBPct * cmB;
+  const revenuePer100 = mixAPct * priceA + mixBPct * priceB;
+  const blended = round1((contributionPer100 / revenuePer100) * 100);
 
   const prompt =
     `A company sells two products. (Contribution margin ratio = the percentage of each sales dollar left ` +
     `over, after variable costs, to cover fixed costs and profit — i.e. (price − variable cost) ÷ price.) ` +
     `Product A sells for $${priceA} with a variable cost of $${varA}, and makes up ${mixAPct}% of unit ` +
     `sales. Product B sells for $${priceB} with a variable cost of $${varB}, and makes up the remaining ` +
-    `${mixBPct}% of unit sales. What is the company's blended contribution margin ratio, weighted by sales ` +
-    `mix, to 1 decimal place?`;
+    `${mixBPct}% of unit sales. What is the company's blended contribution margin ratio (total contribution ` +
+    `÷ total revenue), to 1 decimal place?`;
 
   const simpleAvg = round1((ratioA + ratioB) / 2);
-  const distractors = [simpleAvg, round1(blended + 4), round1(Math.max(blended - 4, 1)), round1(ratioA)];
+  const weightedByUnits = round1((mixAPct / 100) * ratioA + (mixBPct / 100) * ratioB); // weighted the ratios by units, not revenue
+  // Skip slips that land almost on the right answer, which would be unfair to choose between.
+  const slips = [weightedByUnits, simpleAvg, round1(ratioA)].filter((v) => Math.abs(v - blended) >= 0.5);
+  const distractors = [...slips, round1(blended + 4), round1(blended - 4), round1(blended + 8)];
 
   return buildQuestion(
     "Contribution margin",
@@ -588,9 +595,12 @@ function genContributionMarginRatio() {
     blended,
     distractors,
     (v) => `${v.toFixed(1)}%`,
-    `Product A margin = ($${priceA} − $${varA}) ÷ $${priceA} × 100 = ${ratioA.toFixed(1)}%. Product B ` +
-      `margin = ($${priceB} − $${varB}) ÷ $${priceB} × 100 = ${ratioB.toFixed(1)}%. Blended = ${mixAPct}% × ` +
-      `${ratioA.toFixed(1)}% + ${mixBPct}% × ${ratioB.toFixed(1)}% = ${blended.toFixed(1)}%.`
+    `Take 100 units sold: ${mixAPct} of A and ${mixBPct} of B. Contribution = ${mixAPct} × ($${priceA} − ` +
+      `$${varA}) + ${mixBPct} × ($${priceB} − $${varB}) = $${contributionPer100.toLocaleString()}. Revenue = ` +
+      `${mixAPct} × $${priceA} + ${mixBPct} × $${priceB} = $${revenuePer100.toLocaleString()}. Blended ratio = ` +
+      `$${contributionPer100.toLocaleString()} ÷ $${revenuePer100.toLocaleString()} × 100 = ${blended.toFixed(1)}%. ` +
+      `(Averaging the two products' own ratios, ${ratioA.toFixed(1)}% and ${ratioB.toFixed(1)}%, by unit share ` +
+      `ignores that the higher-priced product brings in more revenue per unit.)`
   );
 }
 

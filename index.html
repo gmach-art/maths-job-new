@@ -64,10 +64,11 @@
       try {
         const raw = localStorage.getItem("numericalReasoningTrainerHistory");
         const history = raw ? JSON.parse(raw) : [];
+        // Keep the 27 below in step with TOTAL_QUESTIONS in script.js.
         const scoreEl = document.getElementById("recent-prep-score");
         if (Array.isArray(history) && history.length > 0) {
           const best = history.reduce((max, h) => Math.max(max, h.score || 0), 0);
-          scoreEl.textContent = `${best} / 10`;
+          scoreEl.textContent = `${best} / 27`;
           scoreEl.classList.remove("recent-empty");
           scoreEl.classList.add("mono");
         }

@@ -24,6 +24,10 @@ function round1(n) {
   return Math.round(n * 10) / 10;
 }
 
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
 function shuffleInPlace(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = randInt(0, i);
@@ -671,15 +675,15 @@ function genPricePerUnitFromRevenueUnits() {
   const units = stores.map(() => randInt(2500, 9500));
   const idx = randInt(0, stores.length - 1);
   const otherIdx = (idx + 1) % stores.length;
-  const correct = round1((revenue[idx] * 1000) / units[idx]);
+  const correct = round2((revenue[idx] * 1000) / units[idx]);
 
   const prompt = `What was the average price per unit at ${stores[idx]}, to the nearest cent?`;
 
   const distractors = [
-    round1((revenue[otherIdx] * 1000) / units[idx]),
-    round1((revenue[idx] * 1000) / units[otherIdx]),
-    round1(correct + 5),
-    round1(Math.max(correct - 5, 0.5)),
+    round2((revenue[otherIdx] * 1000) / units[idx]),
+    round2((revenue[idx] * 1000) / units[otherIdx]),
+    round2(correct + 5),
+    round2(Math.max(correct - 5, 0.5)),
   ];
 
   const q = buildQuestion(
